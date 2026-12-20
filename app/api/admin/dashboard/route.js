@@ -15,29 +15,22 @@ export async function GET(request) {
             return NextResponse.json({message : 'not authorized'},{status:401});
         }
         
-        //get total orders
-        const orders = await prisma.order.count();
+        // Run independent DB queries in parallel
+        const [stores, products, allOrders] = await Promise.all([
+            prisma.store.count(),
+            prisma.product.count(),
+            prisma.order.findMany({
+                select : {
+                    createdAt : true,
+                    total : true
+                }
+            }),
+        ]);
 
-        //get total stores on app
-        const stores = await prisma.store.count();
-
-        //get all orders include only createdAt and total & calculate total revenue
-        const allOrders = await prisma.order.findMany({
-            select : {
-                createdAt : true,
-                total : true
-            }
-        });
-
-        let totalRevenue = 0;
-
-        allOrders.forEach(order => {
-            totalRevenue += order.total
-        });
-
+        const orders = allOrders.length;
+        const totalRevenue = allOrders.reduce((sum, order) => sum + order.total, 0);
         const revenue = totalRevenue.toFixed(2);
-        // total products on app
-        const products = await prisma.product.count();
+
         const dashboardData = {
            orders,
            stores,

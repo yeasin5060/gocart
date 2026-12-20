@@ -1,5 +1,5 @@
 'use client'
-import { Suspense } from "react"
+import { Suspense, useMemo } from "react"
 import ProductCard from "@/components/ProductCard"
 import { MoveLeftIcon } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -14,11 +14,13 @@ import { useSelector } from "react-redux"
 
     const products = useSelector(state => state.product.list)
 
-    const filteredProducts = search
-        ? products.filter(product =>
-            product.name.toLowerCase().includes(search.toLowerCase())
-        )
-        : products;
+    const filteredProducts = useMemo(() => {
+        if (!search) return products;
+        const lowerSearch = search.toLowerCase();
+        return products.filter(product =>
+            product.name.toLowerCase().includes(lowerSearch)
+        );
+    }, [products, search]);
 
     return (
         <div className="min-h-[70vh] mx-6">

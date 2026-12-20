@@ -27,7 +27,8 @@ export async function POST (request) {
 
         // check is user have alredy registered a store
         const store = await prisma.store.findFirst({
-            where: { userId : userId}
+            where: { userId : userId},
+            select: { status: true }
         });
         // if store is alredy registered than send status of store
         if(store){
@@ -35,7 +36,8 @@ export async function POST (request) {
         }
         // check the username is alredy taken
         const isUsernameTaken = await prisma.store.findFirst({
-            where : {username : username.toLowerCase()}
+            where : {username : username.toLowerCase()},
+            select: { id: true }
         });
 
         if(isUsernameTaken){
@@ -55,7 +57,7 @@ export async function POST (request) {
             transformation : [
                 {quality : 'auto'},
                 {format : 'webp'},
-                {with : '512'}
+                {width : '512'}
             ]
         });
 

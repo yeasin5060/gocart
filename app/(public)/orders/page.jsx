@@ -22,20 +22,22 @@ export default function Orders() {
             const token = await getToken();
             const {data} = await axios.get('/api/orders',{headers:{Authorization : `Bearer ${token}`}});
             setOrders(data.orders);
-            setLoading(false)
         } catch (error) {
             console.log(error.message);
             toast.error(error?.response?.data?.message ||error.message);
+        } finally {
+            setLoading(false)
         }
     }
 
     useEffect(() => {
-        if(user && isLoaded){
+        if(!isLoaded) return;
+        if(user){
             fetchOrders()
         }else{
             router.push('/')
         }
-    }, [user ,isLoaded,getToken,router]);
+    }, [user, isLoaded]);
 
     if(!isLoaded || loading){
         return <Loading/>

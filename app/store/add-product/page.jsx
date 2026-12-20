@@ -3,7 +3,7 @@ import { assets } from "@/assets/assets"
 import { useAuth } from "@clerk/nextjs"
 import axios from "axios"
 import Image from "next/image"
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "react-hot-toast"
 
 export default function StoreAddProduct() {
@@ -12,6 +12,21 @@ export default function StoreAddProduct() {
     const categories = ['Electronics', 'Clothing', 'Home & Kitchen', 'Beauty & Health', 'Decoration' , 'Toys & Games', 'Sports & Outdoors', 'Books & Media', 'Food & Drink', 'Hobbies & Crafts', 'Headphones', 'Watch','Speakers','Camera','Pen','Theater','Earbuds','Mouse','Cleaner','Others'];
 
     const [images, setImages] = useState({ 1: null, 2: null, 3: null, 4: null });
+    const imagePreviews = useMemo(() => {
+        const previews = {};
+        Object.keys(images).forEach((key) => {
+            previews[key] = images[key] ? URL.createObjectURL(images[key]) : null;
+        });
+        return previews;
+    }, [images]);
+
+    useEffect(() => {
+        return () => {
+            Object.values(imagePreviews).forEach((url) => {
+                if (url) URL.revokeObjectURL(url);
+            });
+        };
+    }, [imagePreviews]);
     const [productInfo, setProductInfo] = useState({
         name: "",
         description: "",
@@ -139,7 +154,7 @@ export default function StoreAddProduct() {
             <div htmlFor="" className="flex gap-3 mt-4">
                 {Object.keys(images).map((key) => (
                     <label key={key} htmlFor={`images${key}`}>
-                        <Image width={300} height={300} className='h-15 w-auto border border-slate-200 rounded cursor-pointer' src={images[key] ? URL.createObjectURL(images[key]) : assets.upload_area} alt="" />
+                        <Image width={300} height={300} className='h-15 w-auto border border-slate-200 rounded cursor-pointer' src={imagePreviews[key] || assets.upload_area} alt="" />
                         <input type="file" accept='image/*' id={`images${key}`} onChange={e => handleImageUpload(key , e.target.files[0])} hidden />
                     </label>
                 ))}

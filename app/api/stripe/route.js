@@ -26,25 +26,20 @@ export async function POST(request) {
             const orderIdsArray = orderIds.split(',');
 
             if(isPaid){
-                await Promise.all(orderIdsArray.map(async (orderId)=>{
-                    await prisma.order.update({
-                        where : {id : orderId},
+                await Promise.all([
+                    prisma.order.updateMany({
+                        where : {id : {in : orderIdsArray}},
                         data : {isPaid : true}
-                    });
-                }));
-
-                // delete cart from user
-                await prisma.user.update({
-                    where : {id : userId},
-                    data : {cart : {}}
-                })
+                    }),
+                    prisma.user.update({
+                        where : {id : userId},
+                        data : {cart : {}}
+                    })
+                ]);
             }else{
-                //delete order from db
-                await Promise.all(orderIdsArray.map(async (orderId)=>{
-                    await prisma.order.delete({
-                        where: {id : orderId}
-                    });
-                }));
+                await prisma.order.deleteMany({
+                    where: {id : {in : orderIdsArray}}
+                });
             }
         }
 
@@ -67,12 +62,5 @@ export async function POST(request) {
     } catch (error) {
         console.error(error);
         return NextResponse.json({message : error.message},{status:400});
-    }
-}
-
-
-export const config = {
-    api: {
-        bodyParser: false
     }
 }

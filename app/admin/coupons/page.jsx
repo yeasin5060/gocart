@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 import { format } from "date-fns"
 import toast from "react-hot-toast"
 import { DeleteIcon } from "lucide-react"
-import { couponDummyData } from "@/assets/assets"
 import { useAuth, useUser } from "@clerk/nextjs"
 import axios from "axios"
 
@@ -38,10 +37,13 @@ export default function AdminCoupons() {
         e.preventDefault()
         try {
             const token = await getToken();
-            newCoupon.discount = Number(newCoupon.discount);
-            newCoupon.expiresAt = new Date(newCoupon.expiresAt);
+            const couponPayload = {
+                ...newCoupon,
+                discount: Number(newCoupon.discount),
+                expiresAt: new Date(newCoupon.expiresAt),
+            };
 
-            const {data} = await axios.post('/api/admin/coupon',{coupon : newCoupon},{headers:{Authorization : `Bearer ${token}`}});
+            const {data} = await axios.post('/api/admin/coupon',{coupon : couponPayload},{headers:{Authorization : `Bearer ${token}`}});
 
             toast.success(data.message);
             await fetchCoupons();

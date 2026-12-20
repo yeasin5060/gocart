@@ -1,12 +1,16 @@
 'use client'
-import { dummyAdminDashboardData } from "@/assets/assets"
 import Loading from "@/components/Loading"
-import OrdersAreaChart from "@/components/OrdersAreaChart"
 import { useAuth } from "@clerk/nextjs"
 import axios from "axios"
 import { CircleDollarSignIcon, ShoppingBasketIcon, StoreIcon, TagsIcon } from "lucide-react"
+import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
+
+const OrdersAreaChart = dynamic(() => import("@/components/OrdersAreaChart"), {
+    ssr: false,
+    loading: () => <div className="w-full max-w-4xl h-[300px] bg-slate-50 rounded-lg animate-pulse" />,
+})
 
 export default function AdminDashboard() {
     

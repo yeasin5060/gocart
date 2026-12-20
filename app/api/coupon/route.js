@@ -19,12 +19,13 @@ export async function POST(request) {
         }
 
         if(coupon.forNewUser){
-            const userOrders = await prisma.order.findMany({
-                where : {userId}
+            const existingOrder = await prisma.order.findFirst({
+                where : {userId},
+                select : {id : true}
             });
 
-            if(userOrders.length > 0){
-                return NextResponse.json({message : 'Coupon vailid for new user'},{status : 400});
+            if(existingOrder){
+                return NextResponse.json({message : 'Coupon valid for new user only'},{status : 400});
             }
         }
 

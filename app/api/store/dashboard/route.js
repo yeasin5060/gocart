@@ -10,20 +10,31 @@ export async function GET(request) {
         const {userId} = getAuth(request);
         const storeId = await authSeller(userId);
 
-        //get all orders for seller
-        const orders = await prisma.order.findMany({
-            where : {storeId}
-        });
+        if(!storeId){
+            return NextResponse.json({message : 'not authorized'},{status:401});
+        }
 
-        //get all products with ratings for seller
-        const products = await prisma.product.findMany({
-            where : {storeId}
-        });
+        // Fetch orders and products in parallel with minimal selected fields
+        const [orders, products] = await Promise.all([
+            prisma.order.findMany({
+                where : {storeId},
+                select : {total : true}
+            }),
+            prisma.product.findMany({
+                where : {storeId},
+                select : {id : true}
+            }),
+        ]);
 
-        const ratings = await prisma.rating.findMany({
-            where : {productId : {in : products.map(product => product.id)}},
-            include : {user : true , product : true}
-        });
+        const ratings = products.length > 0
+            ? await prisma.rating.findMany({
+                where : {productId : {in : products.map(product => product.id)}},
+                include : {
+                    user : {select : {name : true, image : true}},
+                    product : {select : {id : true, name : true, category : true}}
+                }
+            })
+            : [];
 
         const dashboardData = {
             ratings,

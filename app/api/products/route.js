@@ -4,8 +4,14 @@ import { NextResponse } from "next/server";
 
 export async function GET(request){
     try {
-       let products = await prisma.product.findMany({
-            where : {inStock : true},
+       const storeId = request.nextUrl.searchParams.get('storeId');
+
+       const products = await prisma.product.findMany({
+            where : {
+                inStock : true,
+                store : { isActive : true },
+                ...(storeId ? { storeId } : {}),
+            },
             include : {
                 rating : {
                     select : {
@@ -13,15 +19,27 @@ export async function GET(request){
                         user : {select : {name : true , image : true}}
                     }
                 },
-                store : true
+                store : {
+                    select : {
+                        id : true,
+                        name : true,
+                        username : true,
+                        logo : true,
+                        isActive : true,
+                    }
+                }
             },
             orderBy : {createdAt : 'desc'}
        });
 
-       // remove products with store isActive false
-       products = products.filter(product => product.store.isActive);
-
-        return NextResponse.json({products, status : 200});
+        return NextResponse.json(
+            {products, status : 200},
+            {
+                headers : {
+                    'Cache-Control' : 'public, s-maxage=60, stale-while-revalidate=300',
+                }
+            }
+        );
     } catch (error) {
         console.error(error);
         return NextResponse.json({message : error.message},{status:400});

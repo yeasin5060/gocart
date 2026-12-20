@@ -19,11 +19,12 @@ export default function StoreManageProducts() {
        try {
            const token = await getToken();
            const {data} = await axios.get('/api/store/product',{headers:{Authorization : `Bearer ${token}`}});
-           setProducts(data.products.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)));
-           setLoading(false);
+           setProducts(data.products);
         } catch (error) {
             console.log(error.message);
             toast.error(error?.response?.data?.message ||error.message);
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -31,7 +32,7 @@ export default function StoreManageProducts() {
         try {
             const token = await getToken();
             const {data} = await axios.post('/api/store/stock-toggle',{productId},{headers:{Authorization : `Bearer ${token}`}});
-            setProducts(prevProducts => prevProducts.map(product => productId.id === productId ? {...product, inStock : !product.inStock} : product));
+            setProducts(prevProducts => prevProducts.map(product => product.id === productId ? {...product, inStock : !product.inStock} : product));
 
             toast.success(data.message);
         } catch (error) {

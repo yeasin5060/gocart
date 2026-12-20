@@ -1,6 +1,5 @@
 generator client {
-    provider        = "prisma-client-js"
-    previewFeatures = ["driverAdapters"]
+    provider = "prisma-client-js"
 }
 
 datasource db {
@@ -40,6 +39,9 @@ model Product {
     store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
     orderItems OrderItem[]
     rating     Rating[]
+
+    @@index([storeId])
+    @@index([inStock, createdAt])
 }
 
 enum OrderStatus {
@@ -74,6 +76,10 @@ model Order {
     user    User    @relation("BuyerRelation", fields: [userId], references: [id])
     store   Store   @relation(fields: [storeId], references: [id])
     address Address @relation(fields: [addressId], references: [id])
+
+    @@index([userId])
+    @@index([storeId])
+    @@index([createdAt])
 }
 
 // Required for creating an OrderItem: orderId, productId, quantity, price
@@ -106,6 +112,8 @@ model Rating {
     product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
     @@unique([userId, productId, orderId])
+    @@index([productId])
+    @@index([userId])
 }
 
 // Required for creating an Address: userId, name, email, street, city, state, zip, country, phone
@@ -125,6 +133,8 @@ model Address {
     // Relations
     Order Order[]
     user  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
 }
 
 // Required for creating a Coupon: code, description, discount, forNewUser, isPublic, expiresAt

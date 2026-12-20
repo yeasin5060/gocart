@@ -6,6 +6,9 @@ import { getAuth } from "@clerk/nextjs/server";
 export async function POST(request){
     try {
         const {userId} = getAuth(request);
+        if(!userId){
+            return NextResponse.json({message : 'not authorized'},{status:401});
+        }
         const {cart} = await request.json();
 
         await prisma.user.update({
@@ -23,9 +26,13 @@ export async function POST(request){
 export async function GET(request){
     try {
         const {userId} = getAuth(request);
+        if(!userId){
+            return NextResponse.json({message : 'not authorized'},{status:401});
+        }
         
         const user = await prisma.user.findUnique({
-            where : {id : userId}
+            where : {id : userId},
+            select : {id : true, cart : true}
         });
 
        

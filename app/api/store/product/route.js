@@ -41,7 +41,7 @@ export async function POST(request) {
                 transformation : [
                     {quality : 'auto'},
                     {format : 'webp'},
-                    {with : '1024'}
+                    {width : '1024'}
                 ]
             });
             return url
@@ -78,7 +78,8 @@ export async function GET(request) {
         }
 
         const products = await prisma.product.findMany({
-            where : {storeId}
+            where : {storeId},
+            orderBy : {createdAt : 'desc'}
         });
         
         return NextResponse.json({message : 'product get successfully' , products});

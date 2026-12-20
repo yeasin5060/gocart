@@ -6,19 +6,25 @@ import { NextResponse } from "next/server";
 export async function POST(request) {
     try {
         const {userId} = getAuth(request);
+        if(!userId){
+            return NextResponse.json({message : 'Unauthorized'},{status:401});
+        }
         const {orderId,productId,rating,review} = await request.json();
 
-        const order = await prisma.order.findUnique({
-            where : {id : orderId , userId}
-        });
+        const [order, isAlreadyRated] = await Promise.all([
+            prisma.order.findUnique({
+                where : {id : orderId , userId},
+                select : {id : true}
+            }),
+            prisma.rating.findFirst({
+                where : {productId,orderId},
+                select : {id : true}
+            })
+        ]);
 
         if(!order){
             return NextResponse.json({message : 'order not found'},{status:404});
         }
-
-        const isAlreadyRated = await prisma.rating.findFirst({
-            where : {productId,orderId}
-        });
 
         if(isAlreadyRated){
             return NextResponse.json({message : 'product is already rated'},{status:400});
